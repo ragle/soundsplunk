@@ -73,7 +73,7 @@
   - **Property 11: Player horizontal speed constraint**
   - **Validates: Requirements 5.5**
 
-- [ ] 5. Implement CollisionDetector
+- [x] 5. Implement CollisionDetector
   - Create `src/collision_detector.py`
   - Implement `check_ceiling_collision()` using player hitbox and ceiling Y position
   - Implement `check_floor_collision()` using player hitbox and floor Y position
@@ -85,7 +85,7 @@
   - **Property 12: Collisions reduce life points**
   - **Validates: Requirements 6.1, 6.2, 6.3**
 
-- [ ] 6. Implement GameState for game flow management
+- [x] 6. Implement GameState for game flow management
   - Create `src/game_state.py`
   - Initialize life points, distance score, playhead position, game status
   - Implement `update()` to advance playhead based on audio playback time
@@ -114,7 +114,7 @@
   - **Property 16: Game over occurs when life depletes before song end**
   - **Validates: Requirements 8.4**
 
-- [ ] 7. Implement Renderer for visual output
+- [x] 7. Implement Renderer for visual output
   - Create `src/renderer.py`
   - Implement `render_cave()` to draw ceiling and floor polygons with gray color
   - Implement colored background fill between ceiling and floor using spectrum colors
@@ -124,14 +124,14 @@
   - Implement `render_end_screen()` for victory and game over screens
   - _Requirements: 7.3, 8.2, 8.3, 8.5, 9.1, 9.2, 9.3, 9.4, 9.5_
 
-- [ ] 8. Implement file picker and audio loading flow
+- [x] 8. Implement file picker and audio loading flow
   - Create `src/file_loader.py`
   - Use tkinter file dialog to prompt for MP3 file selection
   - Validate file format and handle errors with user-friendly messages
   - Return to file picker on error or after game completion
   - _Requirements: 1.1, 1.3, 1.4, 8.5_
 
-- [ ] 9. Implement main game loop
+- [x] 9. Implement main game loop
   - Create `src/game_loop.py`
   - Initialize Pygame and create game window (1280x720)
   - Implement main loop with 60 FPS target
@@ -141,7 +141,7 @@
   - Start audio playback with pygame.mixer
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 5.1_
 
-- [ ] 10. Wire everything together in main.py
+- [x] 10. Wire everything together in main.py
   - Import all modules
   - Create game configuration with default values
   - Show file picker to select audio file

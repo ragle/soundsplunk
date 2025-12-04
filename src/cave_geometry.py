@@ -22,7 +22,7 @@ class GameConfig:
     collision_damage: float = 10.0
     player_thrust: float = 500.0  # pixels/second^2
     player_max_speed_multiplier: float = 1.02  # 2% faster than playhead
-    cave_amplitude_scale: float = 200.0  # Max vertical offset from center
+    cave_amplitude_scale: float = 320.0  # Max vertical offset from center (90% of 720/2)
 
 
 class CaveGeometry:
@@ -69,14 +69,37 @@ class CaveGeometry:
         self.floor_points = []
         self.colors = []
         
+        # Normalize amplitudes to use full range [0, 1]
+        # This ensures the cave fills the screen even if audio is quiet
+        amp_array = np.array(amplitudes)
+        amp_min = np.min(amp_array)
+        amp_max = np.max(amp_array)
+        
+        # Avoid division by zero
+        if amp_max - amp_min < 1e-10:
+            normalized_amplitudes = [0.5] * len(amplitudes)  # Default to middle
+        else:
+            normalized_amplitudes = ((amp_array - amp_min) / (amp_max - amp_min)).tolist()
+        
         # Determine how to map spectrum data to waveform positions
         # Spectrum may have different resolution than waveform
         spectrum_length = len(bass_energy)
         waveform_length = len(amplitudes)
         
-        for x, amplitude in enumerate(amplitudes):
+        # Minimum passage width (in pixels) to ensure playability
+        min_passage_width = 80.0
+        
+        for x, norm_amplitude in enumerate(normalized_amplitudes):
+            # Scale normalized amplitude to use most of the screen
+            # Use 0.5 + amplitude to ensure we always have some passage width
+            # This maps [0, 1] to [0.5, 1.5], giving us a range from 50% to 150% of scale
+            scaled_amplitude = 0.5 + norm_amplitude
+            
             # Calculate vertical offset from center based on amplitude
-            offset = amplitude * self.config.cave_amplitude_scale
+            offset = scaled_amplitude * self.config.cave_amplitude_scale
+            
+            # Ensure minimum passage width
+            offset = max(offset, min_passage_width / 2)
             
             # Ceiling uses negative offset (above center)
             ceiling_y = self.center_y - offset

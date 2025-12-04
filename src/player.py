@@ -18,7 +18,8 @@ class Player:
     
     def __init__(self, sprite_path: str, initial_position: Tuple[float, float],
                  thrust_force: float = 500.0, deceleration: float = 0.85,
-                 max_speed_multiplier: float = 1.02, playhead_speed: float = 100.0):
+                 max_speed_multiplier: float = 1.02, playhead_speed: float = 100.0,
+                 sprite_size: Tuple[int, int] = (48, 48)):
         """
         Initialize the player character.
         
@@ -29,11 +30,13 @@ class Player:
             deceleration: Deceleration factor applied each frame (0-1)
             max_speed_multiplier: Maximum horizontal speed as multiplier of playhead speed
             playhead_speed: Speed of the playhead in pixels/second
+            sprite_size: Target size to scale sprite to (width, height)
         """
-        # Load and prepare sprite
-        self.sprite = pygame.image.load(sprite_path).convert_alpha()
+        # Load and prepare sprite - scale it down to reasonable size
+        original_sprite = pygame.image.load(sprite_path).convert_alpha()
+        self.sprite = pygame.transform.scale(original_sprite, sprite_size)
         
-        # Position and velocity
+        # Position and velocity (position is CENTER of sprite)
         self.position = list(initial_position)  # [x, y] as floats
         self.velocity = [0.0, 0.0]  # [vx, vy] in pixels/second
         
@@ -48,9 +51,10 @@ class Player:
     def _update_hitbox(self) -> None:
         """Update the hitbox based on current position and sprite size."""
         sprite_rect = self.sprite.get_rect()
+        # Position is the CENTER of the sprite, so offset by half width/height
         self.hitbox = pygame.Rect(
-            int(self.position[0]),
-            int(self.position[1]),
+            int(self.position[0] - sprite_rect.width / 2),
+            int(self.position[1] - sprite_rect.height / 2),
             sprite_rect.width,
             sprite_rect.height
         )
@@ -115,6 +119,8 @@ class Player:
             screen: Pygame surface to draw on
             camera_offset: Horizontal camera offset for scrolling
         """
-        render_x = int(self.position[0] - camera_offset)
-        render_y = int(self.position[1])
+        # Center the sprite on the position
+        sprite_rect = self.sprite.get_rect()
+        render_x = int(self.position[0] - camera_offset - sprite_rect.width / 2)
+        render_y = int(self.position[1] - sprite_rect.height / 2)
         screen.blit(self.sprite, (render_x, render_y))
