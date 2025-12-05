@@ -124,8 +124,54 @@ Blue  = trebleEnergy
 * The **waveform line itself** defines the cave geometry.
 * The **frequency content** at that same point in time defines the **color** of the cave around that geometry.
 
-### 4. Extremely critical instruction overriding 1,2,3
+---
 
-1,2,3 provide conceptual guidance. To the extent it is possible, use existing python sound analysis libraries instead of writing custom / exotic code. It is acceptable to ignore guidance from 1,2,3 when an existing library provides a good approximation of the desired concept / effect.
+## Implementation Notes (Current State)
+
+### Beat Detection & Beat Grid Visualization
+The game uses **librosa's tempo-based beat tracking** (not onset detection) to generate a predictable beat grid:
+
+1. **Tempo Estimation**: librosa's `beat_track()` uses dynamic programming to find the song's BPM
+2. **Beat Grid Generation**: Regular beat timestamps are generated based on detected tempo
+3. **Visual Beat Markers**: Vertical lines at each beat position, color #425af5 with 40% opacity
+4. **Border**: Screen border in same color creates cohesive DJ-software aesthetic
+
+**Why tempo-based (not onset-based):**
+- Onset detection finds energy changes, not rhythmic beats
+- Tempo-based tracking finds the actual rhythmic pulse humans perceive
+- Results in predictable, learnable timing that players can anticipate
+
+**Graduated Thrust System (Implemented):**
+- **Beat Window**: Time window around detected beats where thrust gets 100% power (default: 100ms)
+- **Beat Drift Window**: Extended window after beat_window where thrust scales linearly from 100% to 0% (default: 200ms)
+- Outside both windows: 0% vertical thrust
+- Timing is evaluated against the same beat grid used for visual markers (guaranteed sync)
+
+### Proximity Boost (Implemented)
+When player is close to ceiling or floor:
+- **Proximity Boost Zone**: Distance from wall to trigger boost (default: 50 pixels)
+- **Proximity Boost Multiplier**: Extra thrust when in zone (default: 1.5x)
+- Upward thrust boosted when near floor, downward thrust boosted when near ceiling
+- Helps players recover from near-misses
+
+### Beat Grid Visualization (Implemented)
+Visual beat markers synchronized with timing system:
+- **Beat Marker Color**: #425af5 (RGB: 66, 90, 245) - darkish blue
+- **Beat Marker Opacity**: Configurable via developer mode (default: 0.4)
+- **Screen Border**: Same color as beat markers for DJ-software aesthetic
+- **BeatGrid Class**: Manages beat positions and provides timing queries
+- Beat markers are vertical lines spanning from ceiling to floor at each beat position
+- Markers move with cave geometry as camera scrolls
+
+### Cave Width Calculation
+Cave width is determined by `target_playhead_speed × audio_duration`:
+- Default target_playhead_speed: 150 pixels/second
+- This ensures consistent gameplay pacing regardless of song length
+- Tunable in main.py for difficulty adjustment
+
+### Waveform Processing
+- Audio is loaded via scipy.io.wavfile (WAV) or pygame.mixer (MP3)
+- Waveform is downsampled using RMS (root mean square) of chunks
+- Amplitudes are normalized to [0, 1] range for consistent cave generation
 
 ---

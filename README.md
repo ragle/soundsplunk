@@ -25,8 +25,20 @@ pip install -r requirements.txt
 ### Running the Game
 
 ```bash
+# Normal mode
 python main.py
+
+# Developer mode (real-time parameter tuning)
+python main.py --dev
+
+# Debug mode (verbose logging)
+python main.py --debug
+
+# Both developer and debug mode
+python main.py --dev --debug
 ```
+
+See [docs/DEBUG_MODE.md](docs/DEBUG_MODE.md) for more information about debug mode.
 
 ## Development
 

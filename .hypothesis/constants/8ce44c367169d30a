@@ -1,0 +1,4 @@
+# file: /Users/ragle/dev/soundsplunk/src/developer_mode.py
+# hypothesis_version: 6.148.6
+
+[0.0, 0.85, 1.0, 1.02, 1.5, 10.0, 50.0, 800.0, 1200.0, 2000.0, 3000.0, 100, 150, 180, 200, 255, 1050, 'Collision Damage', 'Deceleration', 'Developer Mode', 'Gravity', 'Max Speed Mult', 'Thrust Force', 'arial', 'collision_damage', 'deceleration', 'game_config.json', 'gravity', 'max_speed_multiplier', 'r', 'thrust_force', 'w']

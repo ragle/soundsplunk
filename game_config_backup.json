@@ -1,0 +1,14 @@
+{
+  "gravity": 310.0,
+  "thrust_force": 1770.0,
+  "deceleration": 0.84,
+  "max_speed_multiplier": 1.0725,
+  "collision_damage": 3.0,
+  "camera_player_offset": 400.0,
+  "player_start_offset": 200.0,
+  "beat_window": 0.1275,
+  "beat_drift_window": 0.25,
+  "proximity_boost_zone": 50.0,
+  "proximity_boost_multiplier": 1.5,
+  "beat_marker_opacity": 0.4
+}

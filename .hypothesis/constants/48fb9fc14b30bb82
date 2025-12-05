@@ -1,0 +1,4 @@
+# file: /Users/ragle/dev/soundsplunk/src/file_loader.py
+# hypothesis_version: 6.148.6
+
+['*.*', '*.mp3', '*.mp3 *.wav', '*.wav', '-', '.mp3', '.wav', '=', 'AUDIO FILE SELECTION', 'All Files', 'Audio Files', 'File Not Found', 'File path: ', 'Invalid Selection', 'MP3 Files', 'Select an Audio File', 'Unsupported Format', 'WAV Files', '~']

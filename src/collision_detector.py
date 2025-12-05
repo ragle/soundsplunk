@@ -56,19 +56,26 @@ class CollisionDetector:
         # Player collides with floor if the bottom of the hitbox is at or below floor_y
         return player_hitbox.bottom >= floor_y
     
-    def check_playhead_collision(self, player_x: float, playhead_x: float) -> bool:
+    def check_playhead_collision(self, player_x: float, playhead_x: float, player_hitbox: pygame.Rect = None) -> bool:
         """
         Check if playhead has overtaken the player.
         
         Args:
-            player_x: Player's X position
+            player_x: Player's X position (center)
             playhead_x: Playhead's X position
+            player_hitbox: Player's collision rectangle (optional, for more accurate collision)
             
         Returns:
             True if playhead has caught up to or passed the player, False otherwise
         """
-        # Collision occurs when playhead reaches or passes player position
-        return playhead_x >= player_x
+        # If hitbox provided, use the left edge of the hitbox for more accurate collision
+        # This prevents collision when player is ahead but hitbox extends backwards
+        if player_hitbox:
+            # Collision occurs when playhead reaches the left edge of the player's hitbox
+            return playhead_x >= player_hitbox.left
+        else:
+            # Fallback: collision occurs when playhead reaches or passes player center
+            return playhead_x >= player_x
     
     def check_all_collisions(
         self,
@@ -101,8 +108,8 @@ class CollisionDetector:
         if self.check_floor_collision(player_hitbox, floor_y):
             return 'floor'
         
-        # Check playhead
-        if self.check_playhead_collision(player_x, playhead_x):
+        # Check playhead (pass hitbox for more accurate collision)
+        if self.check_playhead_collision(player_x, playhead_x, player_hitbox):
             return 'playhead'
         
         # No collision

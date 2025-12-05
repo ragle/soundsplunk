@@ -9,20 +9,7 @@ This module handles:
 
 import numpy as np
 from typing import List, Tuple, Optional
-from dataclasses import dataclass
-
-
-@dataclass
-class GameConfig:
-    """Configuration for game parameters."""
-    screen_width: int = 1280
-    screen_height: int = 720
-    fps: int = 60
-    initial_life: float = 100.0
-    collision_damage: float = 10.0
-    player_thrust: float = 500.0  # pixels/second^2
-    player_max_speed_multiplier: float = 1.02  # 2% faster than playhead
-    cave_amplitude_scale: float = 320.0  # Max vertical offset from center (90% of 720/2)
+from src.game_state import GameConfig
 
 
 class CaveGeometry:

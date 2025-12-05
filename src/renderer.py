@@ -2,7 +2,7 @@
 Renderer module for visual output in Soundsplunk.
 
 This module handles all rendering operations:
-- Cave ceiling and floor polygons with gray color
+- Cave ceiling and floor polygons with configurable color (default: black)
 - Colored background fill between ceiling and floor using spectrum colors
 - Player character sprite
 - Playhead vertical line marker
@@ -11,10 +11,16 @@ This module handles all rendering operations:
 """
 
 import pygame
-from typing import Optional
+from typing import Optional, List
 from src.cave_geometry import CaveGeometry
 from src.player import Player
-from src.game_state import GameState
+from src.game_state import GameState, BeatGrid
+
+
+# Beat grid visualization constants
+BEAT_GRID_COLOR = (66, 90, 245)  # #425af5 - darkish blue
+BEAT_MARKER_WIDTH = 2
+DEFAULT_BEAT_OPACITY = 0.4
 
 
 class Renderer:
@@ -29,12 +35,15 @@ class Renderer:
     - End screens (victory, game over)
     """
     
-    def __init__(self, screen: pygame.Surface):
+    def __init__(self, screen: pygame.Surface, cave_ceiling_color: tuple = (0, 0, 0), 
+                 cave_floor_color: tuple = (0, 0, 0)):
         """
         Initialize the renderer.
         
         Args:
             screen: Pygame surface to render to
+            cave_ceiling_color: RGB color tuple for cave ceiling (default: black)
+            cave_floor_color: RGB color tuple for cave floor (default: black)
         """
         self.screen = screen
         self.screen_width = screen.get_width()
@@ -46,8 +55,11 @@ class Renderer:
         self.title_font = pygame.font.Font(None, 72)
         self.subtitle_font = pygame.font.Font(None, 48)
         
-        # Colors
-        self.GRAY = (128, 128, 128)
+        # Cave colors (configurable)
+        self.cave_ceiling_color = cave_ceiling_color
+        self.cave_floor_color = cave_floor_color
+        
+        # UI Colors
         self.BLACK = (0, 0, 0)
         self.WHITE = (255, 255, 255)
         self.RED = (255, 0, 0)
@@ -104,7 +116,7 @@ class Renderer:
         
         # Draw ceiling polygon
         if len(ceiling_polygon) >= 3:
-            pygame.draw.polygon(self.screen, self.GRAY, ceiling_polygon)
+            pygame.draw.polygon(self.screen, self.cave_ceiling_color, ceiling_polygon)
         
         # Build floor polygon (gray area below the waveform)
         floor_polygon = []
@@ -122,7 +134,7 @@ class Renderer:
         
         # Draw floor polygon
         if len(floor_polygon) >= 3:
-            pygame.draw.polygon(self.screen, self.GRAY, floor_polygon)
+            pygame.draw.polygon(self.screen, self.cave_floor_color, floor_polygon)
     
     def render_player(self, player: Player, camera_offset: float) -> None:
         """
@@ -152,6 +164,49 @@ class Renderer:
                 (screen_x, 0),
                 (screen_x, self.screen_height),
                 3  # Line width
+            )
+    
+    def render_beat_indicator(self, is_on_beat: bool) -> None:
+        """
+        Show visual feedback for beat timing.
+        
+        Displays a subtle visual indicator when the current time is within
+        an "on beat" window, helping players time their thrust inputs.
+        
+        Args:
+            is_on_beat: Whether current time is within a beat window
+        """
+        if is_on_beat:
+            # Draw a subtle border flash around the screen edges
+            border_color = (255, 255, 100)  # Bright yellow
+            border_width = 5
+            
+            # Draw border rectangles on all four edges
+            # Top border
+            pygame.draw.rect(
+                self.screen,
+                border_color,
+                pygame.Rect(0, 0, self.screen_width, border_width)
+            )
+            # Bottom border
+            pygame.draw.rect(
+                self.screen,
+                border_color,
+                pygame.Rect(0, self.screen_height - border_width, 
+                           self.screen_width, border_width)
+            )
+            # Left border
+            pygame.draw.rect(
+                self.screen,
+                border_color,
+                pygame.Rect(0, 0, border_width, self.screen_height)
+            )
+            # Right border
+            pygame.draw.rect(
+                self.screen,
+                border_color,
+                pygame.Rect(self.screen_width - border_width, 0, 
+                           border_width, self.screen_height)
             )
     
     def render_ui(self, life_points: float, distance_score: float) -> None:
@@ -223,6 +278,96 @@ class Renderer:
             center=(self.screen_width // 2, self.screen_height * 2 // 3)
         )
         self.screen.blit(instruction_surface, instruction_rect)
+    
+    def render_beat_grid(self, beat_grid: BeatGrid, camera_offset: float,
+                         cave: CaveGeometry, opacity: float = DEFAULT_BEAT_OPACITY) -> None:
+        """
+        Render beat markers as vertical lines on the cave.
+        
+        Beat markers are semi-transparent vertical lines that span from
+        ceiling to floor at each beat position, helping players anticipate
+        when to thrust.
+        
+        Args:
+            beat_grid: BeatGrid instance with beat positions
+            camera_offset: Current camera X position
+            cave: CaveGeometry for ceiling/floor Y values
+            opacity: Marker opacity (0.0 to 1.0)
+            
+        Requirements: 1.1, 1.2, 1.3
+        """
+        if not beat_grid or not beat_grid.beat_times:
+            return
+        
+        # Create semi-transparent surface for beat markers (alpha blending)
+        beat_surface = pygame.Surface(
+            (self.screen_width, self.screen_height),
+            pygame.SRCALPHA
+        )
+        
+        # Calculate color with alpha
+        alpha = int(255 * max(0.0, min(1.0, opacity)))
+        color_with_alpha = (*BEAT_GRID_COLOR, alpha)
+        
+        # Get visible beat positions (screen coordinates)
+        visible_positions = beat_grid.get_visible_beat_positions(
+            camera_offset, self.screen_width
+        )
+        
+        for screen_x in visible_positions:
+            # Convert screen X back to cave X for ceiling/floor lookup
+            cave_x = screen_x + camera_offset
+            
+            # Get ceiling and floor Y at this position
+            ceiling_y = cave.get_ceiling_y(int(cave_x))
+            floor_y = cave.get_floor_y(int(cave_x))
+            
+            # Draw vertical line from ceiling to floor
+            if floor_y > ceiling_y:
+                pygame.draw.line(
+                    beat_surface,
+                    color_with_alpha,
+                    (int(screen_x), int(ceiling_y)),
+                    (int(screen_x), int(floor_y)),
+                    BEAT_MARKER_WIDTH
+                )
+        
+        # Blit the semi-transparent surface onto the main screen
+        self.screen.blit(beat_surface, (0, 0))
+    
+    def render_border(self, opacity: float = DEFAULT_BEAT_OPACITY) -> None:
+        """
+        Render border around screen edges in beat grid color.
+        
+        Creates a cohesive DJ-software aesthetic by drawing a border
+        on all four edges of the screen using the same color as beat markers.
+        
+        Args:
+            opacity: Border opacity (0.0 to 1.0)
+            
+        Requirements: 1.5
+        """
+        # Create semi-transparent surface for border (alpha blending)
+        border_surface = pygame.Surface(
+            (self.screen_width, self.screen_height),
+            pygame.SRCALPHA
+        )
+        
+        # Calculate color with alpha
+        alpha = int(255 * max(0.0, min(1.0, opacity)))
+        color_with_alpha = (*BEAT_GRID_COLOR, alpha)
+        
+        # Draw border rectangle on all four edges
+        # Using pygame.draw.rect with width parameter draws only the outline
+        pygame.draw.rect(
+            border_surface,
+            color_with_alpha,
+            (0, 0, self.screen_width, self.screen_height),
+            BEAT_MARKER_WIDTH
+        )
+        
+        # Blit the semi-transparent surface onto the main screen
+        self.screen.blit(border_surface, (0, 0))
     
     def clear_screen(self) -> None:
         """Clear the screen with black background."""

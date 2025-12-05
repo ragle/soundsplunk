@@ -2,3 +2,5 @@ pygame
 numpy
 scipy
 hypothesis
+pytest
+librosa>=0.10.0

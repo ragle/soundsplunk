@@ -73,7 +73,12 @@ class FileLoader:
             print("Or press Enter to cancel")
             print("-" * 60)
             
-            filepath = input("File path: ").strip()
+            try:
+                filepath = input("File path: ").strip()
+            except (KeyboardInterrupt, EOFError):
+                # User pressed Ctrl-C or Ctrl-D
+                print("\n\nFile selection cancelled.")
+                return None
             
             if not filepath:
                 return None

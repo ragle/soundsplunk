@@ -1,0 +1,4 @@
+# file: /Users/ragle/dev/soundsplunk/src/game_loop.py
+# hypothesis_version: 6.148.6
+
+[0.0, 0.1, 0.45, 0.5, 1.065, 100.0, 1000.0, 'Cleaning up...', 'Saving config...', 'Soundsplunk', 'alarm_active', 'camera_player_offset', 'cave_ceiling_color', 'cave_floor_color', 'collision_damage', 'deceleration', 'down', 'gravity', 'left', 'max_speed_multiplier', 'none', 'player_start_offset', 'playing', 'right', 'thrust_force', 'up', '✓ Cleanup complete', '✓ Config saved']

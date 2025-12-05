@@ -1,0 +1,4 @@
+# file: /Users/ragle/dev/soundsplunk/src/cave_geometry.py
+# hypothesis_version: 6.148.6
+
+[0.0, 1e-10, 0.1, 0.5, 1.065, 10.0, 80.0, 100.0, 200.0, 320.0, 400.0, 800.0, 1200.0, 255, 720, 1280]

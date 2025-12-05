@@ -1,0 +1,143 @@
+# Implementation Plan
+
+- [x] 1. Add librosa dependency and update AudioProcessor
+  - [x] 1.1 Add librosa to requirements.txt
+    - Add `librosa>=0.10.0` to requirements.txt
+    - _Requirements: 4.1_
+  - [x] 1.2 Implement librosa-based beat detection in AudioProcessor
+    - Add `detect_beats_librosa()` method using `librosa.beat.beat_track()`
+    - Return tuple of (beat_times list, bpm float)
+    - Handle librosa import failure gracefully
+    - _Requirements: 2.1, 2.2, 2.4_
+  - [x] 1.3 Add fallback for beat detection failures
+    - If librosa fails, generate default 120 BPM beat grid
+    - Log warning when fallback is used
+    - _Requirements: 4.2_
+  - [x] 1.4 Update `process_audio_file()` to use new beat detection
+    - Replace call to `detect_beats()` with `detect_beats_librosa()`
+    - Update BeatData to include bpm field
+    - _Requirements: 2.1, 2.2_
+  - [ ]* 1.5 Write property test for beat detection return structure
+    - **Property 5: Librosa beat detection returns valid structure**
+    - **Validates: Requirements 2.2**
+
+- [x] 2. Create BeatGrid class
+  - [x] 2.1 Create BeatGrid dataclass in game_state.py
+    - Fields: beat_times, bpm, playhead_speed
+    - _Requirements: 2.3_
+  - [x] 2.2 Implement `get_beat_x_positions()` method
+    - Convert beat times to cave X positions using playhead_speed
+    - Return list of X positions
+    - _Requirements: 2.3_
+  - [ ]* 2.3 Write property test for beat position calculation
+    - **Property 1: Beat position calculation consistency**
+    - **Validates: Requirements 1.1, 1.4, 2.3**
+  - [x] 2.4 Implement `get_nearest_beat_offset()` method
+    - Use binary search for efficiency
+    - Return signed offset (negative = before beat, positive = after)
+    - Handle empty beat list
+    - _Requirements: 3.1_
+  - [ ]* 2.5 Write property test for nearest beat offset
+    - **Property 2: Nearest beat offset calculation**
+    - **Validates: Requirements 3.1**
+  - [x] 2.6 Implement `get_visible_beat_positions()` method
+    - Filter beats to those within viewport (with small margin)
+    - Return screen X positions
+    - _Requirements: 1.3, 1.4_
+  - [ ]* 2.7 Write property test for visible beat filtering
+    - **Property 4: Visible beat filtering**
+    - **Validates: Requirements 1.3, 1.4**
+
+- [x] 3. Update GameState to use BeatGrid
+  - [x] 3.1 Add BeatGrid instance to GameState
+    - Initialize from beat_times and playhead_speed in constructor
+    - Store as self.beat_grid
+    - _Requirements: 2.3, 4.3_
+  - [x] 3.2 Update `get_beat_multiplier()` to use BeatGrid
+    - Use `beat_grid.get_nearest_beat_offset()` instead of iterating beat_times
+    - Keep existing beat_window and beat_drift_window logic
+    - _Requirements: 3.1, 3.3, 3.4, 3.5_
+  - [ ]* 3.3 Write property test for beat multiplier timing
+    - **Property 3: Beat multiplier timing consistency**
+    - **Validates: Requirements 3.3, 3.4, 3.5**
+
+- [x] 4. Checkpoint - Ensure beat detection and timing work
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [x] 5. Add beat grid rendering to Renderer
+  - [x] 5.1 Add beat grid color constant and config
+    - Define BEAT_GRID_COLOR = (66, 90, 245)
+    - Add beat_marker_opacity to GameConfig (default 0.4)
+    - _Requirements: 1.2_
+  - [x] 5.2 Implement `render_beat_grid()` method
+    - Create semi-transparent surface for alpha blending
+    - Draw vertical lines at visible beat positions
+    - Lines span from ceiling to floor at each beat X position
+    - _Requirements: 1.1, 1.2, 1.3_
+  - [x] 5.3 Implement `render_border()` method
+    - Draw border on all four screen edges
+    - Use same color and line width as beat markers
+    - _Requirements: 1.5_
+  - [x] 5.4 Integrate beat grid rendering into render pipeline
+    - Call render_beat_grid() after cave rendering, before player
+    - Call render_border() after all other rendering
+    - Pass BeatGrid and cave geometry to renderer
+    - _Requirements: 1.1, 1.4_
+
+- [x] 6. Update GameLoop to pass BeatGrid to systems
+  - [x] 6.1 Create BeatGrid instance in GameLoop initialization
+    - Use beat_times from audio processing
+    - Calculate playhead_speed from cave_width / audio_duration
+    - _Requirements: 2.3_
+  - [x] 6.2 Pass BeatGrid to GameState
+    - Update GameState constructor to accept BeatGrid
+    - Or set beat_grid after construction
+    - _Requirements: 3.1_
+  - [x] 6.3 Pass BeatGrid to Renderer for beat grid rendering
+    - Update render() to call render_beat_grid() with BeatGrid
+    - Pass cave geometry for ceiling/floor Y values
+    - _Requirements: 1.1, 1.4_
+
+- [x] 7. Add scrollable slider panel to DeveloperMode
+  - [x] 7.1 Add scroll state to DeveloperMode
+    - Add slider_scroll_offset attribute
+    - Calculate max_visible_sliders based on panel height
+    - _Requirements: 6.1_
+  - [x] 7.2 Handle mouse wheel scroll in slider panel
+    - Detect scroll events when mouse is over slider panel
+    - Update slider_scroll_offset within valid bounds
+    - _Requirements: 6.2_
+  - [x] 7.3 Implement clipped slider rendering
+    - Use pygame clipping rect for slider panel area
+    - Render only visible sliders based on scroll offset
+    - Add scroll indicators (up/down arrows) when scrollable
+    - _Requirements: 6.3_
+  - [x] 7.4 Add beat_marker_opacity slider
+    - Add slider definition with range 0.1 to 1.0
+    - Wire to GameConfig.beat_marker_opacity
+    - _Requirements: 5.1, 5.3_
+  - [x] 7.5 Add BPM display (read-only)
+    - Display detected BPM as text label (not slider)
+    - Update when new audio is loaded
+    - _Requirements: 5.2_
+
+- [x] 8. Checkpoint - Full integration test
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [x] 9. Final integration and cleanup
+  - [x] 9.1 Update game_config.json with new parameters
+    - Add beat_marker_opacity default value
+    - _Requirements: 5.1_
+  - [x] 9.2 Update steering files with new beat detection approach
+    - Update game-concept.md with librosa beat tracking notes
+    - Update user-context.md with new dependency
+    - _Requirements: Documentation_
+  - [x] 9.3 Manual testing and tuning
+    - Test with various audio files
+    - Verify beat markers align with perceived rhythm
+    - Tune default opacity for best visibility
+    - _Requirements: All_
+
+- [x] 10. Final Checkpoint - Make sure all tests are passing
+  - Ensure all tests pass, ask the user if questions arise.
+

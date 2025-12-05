@@ -109,6 +109,14 @@ class TestRenderer(unittest.TestCase):
         # Should render without errors
         self.renderer.render_player(player, 0.0)
         self.renderer.render_player(player, 50.0)
+    
+    def test_render_beat_indicator(self):
+        """Test beat indicator rendering."""
+        # Should render without errors when on beat
+        self.renderer.render_beat_indicator(True)
+        
+        # Should render without errors when off beat (no visual)
+        self.renderer.render_beat_indicator(False)
 
 
 if __name__ == '__main__':

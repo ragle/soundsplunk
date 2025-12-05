@@ -1,0 +1,4 @@
+# file: /Users/ragle/dev/soundsplunk/src/collision_detector.py
+# hypothesis_version: 6.148.6
+
+['ceiling', 'floor', 'none', 'playhead']
